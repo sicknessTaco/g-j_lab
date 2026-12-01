@@ -362,10 +362,10 @@ impl GaussJordanApp {
                     }
                 }
                 ResultTab::Matrices => {
-                    ui.label(RichText::new("Matriz inversa A⁻¹").color(ACCENT));
+                    ui.label(RichText::new("Matriz inversa A^(-1)").color(ACCENT));
                     matrix_view(ui, "inverse", &solved.result.inverse, None);
                     ui.add_space(14.0);
-                    ui.label(RichText::new("Matriz reducida [ I | A⁻¹ | x ]").color(ACCENT));
+                    ui.label(RichText::new("Matriz reducida [ I | A^(-1) | x ]").color(ACCENT));
                     matrix_view(ui, "rref", &solved.result.rref_augmented, Some(solved.result.n));
                 }
                 ResultTab::Audit => audit_view(ui, solved),
@@ -380,7 +380,7 @@ impl GaussJordanApp {
                     let step = &solved.result.steps[self.step];
                     ui.add_space(6.0);
                     ui.colored_label(ACCENT, &step.description);
-                    ui.label(RichText::new("[ A | I | b ] → [ I | A⁻¹ | x ]").small().color(MUTED));
+                    ui.label(RichText::new("[ A | I | b ] → [ I | A^(-1) | x ]").small().color(MUTED));
                     matrix_view(ui, "step_matrix", &step.augmented, Some(solved.result.n));
                 }
             }

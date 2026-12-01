@@ -57,9 +57,9 @@ impl Operation {
             Self::Subtract => "Resta · A − B",
             Self::Multiply => "Multiplicación · A × B",
             Self::Scale => "Escalar · kA",
-            Self::Transpose => "Transpuesta · Aᵀ",
+            Self::Transpose => "Transpuesta · A^T",
             Self::Determinant => "Determinante · det(A)",
-            Self::Inverse => "Inversa · A⁻¹",
+            Self::Inverse => "Inversa · A^(-1)",
             Self::Power => "Potencia · A^n",
             Self::Rref => "Gauss-Jordan · RREF",
             Self::Rank => "Rango · rg(A)",
@@ -82,16 +82,16 @@ impl Operation {
             }
             Self::Scale => "Multiplica cada entrada de A por el número k: c[i,j] = k · a[i,j].",
             Self::Transpose => {
-                "Intercambia filas y columnas: (Aᵀ)[i,j] = a[j,i]. Una matriz m × n pasa a ser n × m."
+                "Intercambia filas y columnas: (A^T)[i,j] = a[j,i]. Una matriz m × n pasa a ser n × m."
             }
             Self::Determinant => {
                 "Solo matrices cuadradas. Triangulariza con pivoteo parcial; multiplica los pivotes y cambia el signo por cada intercambio de filas. Si falta un pivote, det(A) = 0."
             }
             Self::Inverse => {
-                "Solo matrices cuadradas de rango completo. Reduce [A | I] con Gauss-Jordan hasta [I | A⁻¹]. Comprueba que A · A⁻¹ = I."
+                "Solo matrices cuadradas de rango completo. Reduce [A | I] con Gauss-Jordan hasta [I | A^(-1)]. Comprueba que A · A^(-1) = I."
             }
             Self::Power => {
-                "Solo matrices cuadradas. A⁰ = I; para n > 0 multiplica A sucesivamente; para n < 0 usa (A⁻¹)⁻ⁿ. El exponente debe ser entero entre −12 y 12."
+                "Solo matrices cuadradas. A^0 = I; para n > 0 multiplica A sucesivamente; para n < 0 usa (A^(-1))^(-n). El exponente debe ser entero entre −12 y 12."
             }
             Self::Rref => {
                 "Admite matrices rectangulares. Intercambia filas, convierte cada pivote en 1 y anula su columna arriba y abajo. Las columnas sin pivote se saltan."
@@ -106,7 +106,7 @@ impl Operation {
                 "Solo matrices cuadradas. Elimina la fila i y la columna j, calcula el determinante del menor y aplica el signo: C[i,j] = (−1)^(i+j) · det(M[i,j])."
             }
             Self::Adjugate => {
-                "La adjunta clásica es la transpuesta de la matriz de cofactores. Si det(A) ≠ 0, A⁻¹ = adj(A) / det(A). No es la transpuesta conjugada."
+                "La adjunta clásica es la transpuesta de la matriz de cofactores. Si det(A) ≠ 0, A^(-1) = adj(A) / det(A). No es la transpuesta conjugada."
             }
         }
     }
@@ -411,7 +411,7 @@ fn inverse_steps(a: &[Vec<f64>]) -> Result<(Matrix, Vec<Step>), String> {
         .map(|row| row[n..].to_vec())
         .collect();
     reduction.steps.push(Step {
-        description: "El bloque derecho de [I | A⁻¹] es la inversa".into(),
+        description: "El bloque derecho de [I | A^(-1)] es la inversa".into(),
         matrix: inverse.clone(),
     });
     Ok((inverse, reduction.steps))
@@ -509,7 +509,7 @@ pub fn calculate(
             for (i, row) in output.iter().enumerate() {
                 result.steps.push(Step {
                     description: format!(
-                        "La columna {} de A se convierte en la fila {} de Aᵀ",
+                        "La columna {} de A se convierte en la fila {} de A^T",
                         i + 1,
                         i + 1
                     ),
@@ -568,7 +568,7 @@ pub fn calculate(
             };
             let mut output = identity(n);
             result.steps.push(Step {
-                description: "Comenzar con A⁰ = I".into(),
+                description: "Comenzar con A^0 = I".into(),
                 matrix: output.clone(),
             });
             for power in 1..=exponent.unsigned_abs() {
@@ -886,7 +886,7 @@ impl MatrixKind {
                 "Todas sus entradas son cero. A + 0 = A; un producto compatible por 0 da una matriz nula. Su rango es 0 y una matriz nula cuadrada no tiene inversa."
             }
             Self::Identity => {
-                "Tiene unos en la diagonal y ceros fuera de ella. AI = IA = A; I⁻¹ = I y det(I) = 1. Es el punto de partida para calcular inversas."
+                "Tiene unos en la diagonal y ceros fuera de ella. AI = IA = A; I^(-1) = I y det(I) = 1. Es el punto de partida para calcular inversas."
             }
             Self::Diagonal => {
                 "Solo la diagonal puede ser distinta de cero. Su determinante es el producto de la diagonal; si ninguna entrada diagonal es cero, su inversa contiene sus recíprocos."
@@ -901,13 +901,13 @@ impl MatrixKind {
                 "Tiene ceros encima de la diagonal. Su determinante es el producto de la diagonal. Un sistema triangular inferior se resuelve por sustitución hacia adelante."
             }
             Self::Symmetric => {
-                "Cumple Aᵀ = A. Para reconocerla compara las entradas reflejadas respecto de la diagonal. Puede ser invertible o singular."
+                "Cumple A^T = A. Para reconocerla compara las entradas reflejadas respecto de la diagonal. Puede ser invertible o singular."
             }
             Self::Skew => {
-                "Cumple Aᵀ = −A y su diagonal es cero. Si su orden es impar, su determinante es cero. Compruébalo transponiendo y cambiando el signo."
+                "Cumple A^T = −A y su diagonal es cero. Si su orden es impar, su determinante es cero. Compruébalo transponiendo y cambiando el signo."
             }
             Self::Orthogonal => {
-                "Cumple AᵀA = I. Sus columnas son ortonormales, A⁻¹ = Aᵀ y su determinante es 1 o −1. El ejemplo representa una rotación de 90 grados."
+                "Cumple A^T · A = I. Sus columnas son ortonormales, A^(-1) = A^T y su determinante es 1 o −1. El ejemplo representa una rotación de 90 grados."
             }
             Self::Singular => {
                 "Su determinante es cero y no tiene inversa. Reduce [A | b] y compara rangos: si rg(A) < rg(A|b), no hay solución; si los rangos coinciden y son menores que las incógnitas, hay infinitas."
