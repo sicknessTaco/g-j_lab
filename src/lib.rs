@@ -1,5 +1,7 @@
 //! Cálculo compartido por el modo consola y la interfaz gráfica.
 
+pub mod matrix;
+
 pub type Matrix = Vec<Vec<f64>>;
 const EPSILON_F64: f64 = 1e-12;
 
@@ -346,7 +348,7 @@ mod tests {
                 );
             }
             for (i, row) in system.a.iter().enumerate() {
-                for j in 0..result.n {
+                for (j, _) in result.inverse[0].iter().enumerate() {
                     let product: f64 = row
                         .iter()
                         .enumerate()

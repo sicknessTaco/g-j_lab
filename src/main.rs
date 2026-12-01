@@ -1,5 +1,7 @@
 use std::io::{self, Write};
 
+mod console;
+
 use g_j_lab::{PresetCase, matrix_inf_norm, solve_gauss_jordan_f32, solve_gauss_jordan_f64};
 
 /// Imprime la supermatriz ampliada [ A | I | b ]
@@ -149,6 +151,23 @@ fn interactive_custom_matrix() {
 }
 
 fn main() {
+    match std::env::args().nth(1).as_deref() {
+        Some("--calculadora") => {
+            console::run();
+            return;
+        }
+        Some("--help" | "-h") => {
+            println!(
+                "Matrix Lab · Gauss-Jordan\ncargo run -- --calculadora    Calculadora interactiva y sistemas rectangulares\ncargo run                    Reportes originales de red eléctrica y Hilbert\ncargo run --features gui --bin grafico    Interfaz gráfica completa"
+            );
+            return;
+        }
+        Some(option) => {
+            eprintln!("Opción desconocida: {option}. Usa --help.");
+            std::process::exit(2);
+        }
+        None => {}
+    }
     for (preset, title, verbose) in [
         (
             PresetCase::Circuit,
