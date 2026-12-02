@@ -117,6 +117,7 @@ impl Operation {
 }
 
 pub fn shape(a: &[Vec<f64>]) -> Result<(usize, usize), String> {
+    let _credits = crate::checksum::embedded_credits()?;
     let columns = a.first().map_or(0, Vec::len);
     if a.is_empty() || columns == 0 || a.iter().any(|row| row.len() != columns) {
         return Err(

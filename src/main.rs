@@ -151,14 +151,37 @@ fn interactive_custom_matrix() {
 }
 
 fn main() {
+    let credits = match g_j_lab::checksum::check_startup() {
+        Ok(credits) => credits,
+        Err(rejected) => {
+            eprintln!("{rejected}");
+            g_j_lab::checksum::report_cleanup(&rejected.finish());
+            std::process::exit(78);
+        }
+    };
+    println!("Créditos · {}", credits.author());
     match std::env::args().nth(1).as_deref() {
         Some("--calculadora") => {
-            console::run();
+            console::run(&credits);
+            return;
+        }
+        Some("--empaquetar") => {
+            let args: Vec<_> = std::env::args().skip(2).collect();
+            if args.len() != 2 {
+                eprintln!("Uso: --empaquetar grafico|g-j_lab CARPETA_NUEVA");
+                std::process::exit(2);
+            }
+            if let Err(error) = g_j_lab::checksum::package(&args[0], std::path::Path::new(&args[1]))
+            {
+                eprintln!("{error}");
+                std::process::exit(2);
+            }
+            println!("Distribución completa creada en {}", args[1]);
             return;
         }
         Some("--help" | "-h") => {
             println!(
-                "Matrix Lab · Gauss-Jordan\ncargo run -- --calculadora    Calculadora interactiva y sistemas rectangulares\ncargo run                    Reportes originales de red eléctrica y Hilbert\ncargo run --features gui --bin grafico    Interfaz gráfica completa"
+                "Matrix Lab · Gauss-Jordan\ncargo run -- --calculadora    Calculadora interactiva y sistemas rectangulares\ncargo run                    Reportes originales de red eléctrica y Hilbert\ncargo run --features gui --bin grafico    Interfaz gráfica completa\ncargo run -- --empaquetar grafico|g-j_lab CARPETA_NUEVA    Distribución completa"
             );
             return;
         }

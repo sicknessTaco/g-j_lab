@@ -31,6 +31,7 @@ struct SolvedSystem {
 }
 
 pub struct GaussJordanApp {
+    credits: g_j_lab::checksum::VerifiedCredits,
     lab: MatrixLab,
     order: usize,
     // Cada fila contiene los coeficientes de A y, al final, b_i.
@@ -46,7 +47,10 @@ pub struct GaussJordanApp {
 }
 
 impl GaussJordanApp {
-    pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
+    pub fn new(
+        cc: &eframe::CreationContext<'_>,
+        credits: g_j_lab::checksum::VerifiedCredits,
+    ) -> Self {
         let mut style = egui::Style {
             visuals: egui::Visuals::dark(),
             ..Default::default()
@@ -64,7 +68,10 @@ impl GaussJordanApp {
             .text_styles
             .insert(egui::TextStyle::Button, egui::FontId::proportional(14.0));
         cc.egui_ctx.set_global_style(style);
-        Self::default()
+        Self {
+            credits,
+            ..Self::default()
+        }
     }
 
     fn clear_results(&mut self) {
@@ -390,6 +397,19 @@ impl GaussJordanApp {
 
 impl GaussJordanApp {
     fn show(&mut self, ui: &mut egui::Ui) {
+        egui::Panel::bottom("application_credits").show(ui, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                ui.label(
+                    RichText::new(format!("Créditos · {}", self.credits.author())).color(ACCENT),
+                );
+                if g_j_lab::checksum::owner_mode() {
+                    ui.label("Modo de mantenimiento · darkd");
+                }
+                if ui.small_button("Copiar créditos").clicked() {
+                    ui.ctx().copy_text(self.credits.markdown().to_string());
+                }
+            });
+        });
         if self.lab.section == Section::Audit
             && ui.input_mut(|input| input.consume_key(egui::Modifiers::CTRL, egui::Key::Enter))
         {
@@ -442,6 +462,8 @@ impl GaussJordanApp {
 impl Default for GaussJordanApp {
     fn default() -> Self {
         let mut app = Self {
+            credits: g_j_lab::checksum::embedded_credits()
+                .expect("Los créditos se validan al compilar"),
             lab: MatrixLab::default(),
             order: 4,
             cells: Vec::new(),
@@ -463,6 +485,44 @@ impl eframe::App for GaussJordanApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         self.show(ui);
     }
+}
+
+pub fn show_integrity_alert() -> eframe::Result {
+    struct IntegrityAlert;
+    impl eframe::App for IntegrityAlert {
+        fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+            egui::CentralPanel::default().show(ui, |ui| {
+                ui.add_space(12.0);
+                ui.heading("Código alterado");
+                ui.add_space(12.0);
+                ui.label(RichText::new(g_j_lab::checksum::ALTERED_MESSAGE).size(18.0));
+                ui.add_space(8.0);
+                ui.label(g_j_lab::checksum::REPOSITORY);
+                if ui.button("Copiar enlace de GitHub").clicked() {
+                    ui.ctx().copy_text(g_j_lab::checksum::REPOSITORY.to_string());
+                }
+                ui.add_space(12.0);
+                ui.label("Al cerrar se eliminarán este ejecutable y los archivos .rs incluidos en su distribución.");
+                if ui.button("Cerrar y retirar copia alterada").clicked() {
+                    ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
+                }
+            });
+        }
+    }
+    eframe::run_native(
+        "Matrix Lab · Aviso de integridad",
+        eframe::NativeOptions {
+            viewport: egui::ViewportBuilder::default()
+                .with_inner_size([660.0, 300.0])
+                .with_min_inner_size([520.0, 280.0]),
+            centered: true,
+            ..Default::default()
+        },
+        Box::new(|cc| {
+            cc.egui_ctx.set_visuals(egui::Visuals::dark());
+            Ok(Box::new(IntegrityAlert))
+        }),
+    )
 }
 
 fn card() -> egui::Frame {

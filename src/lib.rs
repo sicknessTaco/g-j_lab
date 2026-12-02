@@ -2,6 +2,11 @@
 
 pub mod matrix;
 
+#[path = "Checksum.rs"]
+pub mod checksum;
+
+const INSTALLATION_MANIFEST: &str = include_str!(concat!(env!("OUT_DIR"), "/installation.md5"));
+
 pub type Matrix = Vec<Vec<f64>>;
 const EPSILON_F64: f64 = 1e-12;
 
@@ -30,6 +35,7 @@ pub fn matrix_inf_norm(mat: &[Vec<f64>]) -> f64 {
 }
 
 fn validate_system(a: &[Vec<f64>], b: &[f64]) -> Result<(), String> {
+    let _credits = checksum::embedded_credits()?;
     let n = a.len();
     if n == 0 || b.len() != n || a.iter().any(|row| row.len() != n) {
         return Err("Las dimensiones de A (n x n) y b (n) no coinciden.".into());

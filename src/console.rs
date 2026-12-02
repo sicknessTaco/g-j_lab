@@ -135,9 +135,10 @@ fn action(choice: usize) -> Result<(), String> {
     Ok(())
 }
 
-pub fn run() {
+pub fn run(credits: &g_j_lab::checksum::VerifiedCredits) {
     loop {
         println!("\nMATRIX LAB · CALCULADORA DE MATRICES");
+        println!("Créditos · {}", credits.author());
         for (i, op) in Operation::ALL.iter().enumerate() {
             println!("{} · {}", i + 1, op.title());
         }
