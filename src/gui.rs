@@ -1,8 +1,11 @@
 use eframe::egui::{self, Color32, RichText};
+#[path = "matrix_gui.rs"]
+mod matrix_gui;
 use g_j_lab::{
     GaussJordanResult, LinearSystem, PresetCase, matrix_inf_norm, parse_number,
     solve_gauss_jordan_f32, solve_gauss_jordan_f64,
 };
+use matrix_gui::{MatrixLab, Section};
 
 const ACCENT: Color32 = Color32::from_rgb(75, 215, 190);
 const BACKGROUND: Color32 = Color32::from_rgb(15, 23, 35);
@@ -28,6 +31,7 @@ struct SolvedSystem {
 }
 
 pub struct GaussJordanApp {
+    lab: MatrixLab,
     order: usize,
     // Cada fila contiene los coeficientes de A y, al final, b_i.
     cells: Vec<Vec<String>>,
@@ -358,10 +362,10 @@ impl GaussJordanApp {
                     }
                 }
                 ResultTab::Matrices => {
-                    ui.label(RichText::new("Matriz inversa A⁻¹").color(ACCENT));
+                    ui.label(RichText::new("Matriz inversa A^(-1)").color(ACCENT));
                     matrix_view(ui, "inverse", &solved.result.inverse, None);
                     ui.add_space(14.0);
-                    ui.label(RichText::new("Matriz reducida [ I | A⁻¹ | x ]").color(ACCENT));
+                    ui.label(RichText::new("Matriz reducida [ I | A^(-1) | x ]").color(ACCENT));
                     matrix_view(ui, "rref", &solved.result.rref_augmented, Some(solved.result.n));
                 }
                 ResultTab::Audit => audit_view(ui, solved),
@@ -376,7 +380,7 @@ impl GaussJordanApp {
                     let step = &solved.result.steps[self.step];
                     ui.add_space(6.0);
                     ui.colored_label(ACCENT, &step.description);
-                    ui.label(RichText::new("[ A | I | b ] → [ I | A⁻¹ | x ]").small().color(MUTED));
+                    ui.label(RichText::new("[ A | I | b ] → [ I | A^(-1) | x ]").small().color(MUTED));
                     matrix_view(ui, "step_matrix", &step.augmented, Some(solved.result.n));
                 }
             }
@@ -386,7 +390,9 @@ impl GaussJordanApp {
 
 impl GaussJordanApp {
     fn show(&mut self, ui: &mut egui::Ui) {
-        if ui.input_mut(|input| input.consume_key(egui::Modifiers::CTRL, egui::Key::Enter)) {
+        if self.lab.section == Section::Audit
+            && ui.input_mut(|input| input.consume_key(egui::Modifiers::CTRL, egui::Key::Enter))
+        {
             self.solve();
         }
         egui::CentralPanel::default().frame(egui::Frame::new().fill(BACKGROUND).inner_margin(24.0)).show(ui, |ui| {
@@ -394,11 +400,25 @@ impl GaussJordanApp {
                 ui.horizontal(|ui| {
                     ui.label(RichText::new("G–J").size(32.0).strong().color(ACCENT));
                     ui.vertical(|ui| {
-                        ui.label(RichText::new("GAUSS–JORDAN LAB").size(20.0).strong());
-                        ui.label(RichText::new("Sistemas lineales, paso a paso").color(MUTED));
+                        ui.label(RichText::new("MATRIX LAB · GAUSS–JORDAN").size(20.0).strong());
+                        ui.label(RichText::new("Calcula. Explora. Entiende cada paso.").color(MUTED));
                     });
                 });
                 ui.add_space(8.0);
+                let previous = self.lab.section;
+                ui.horizontal_wrapped(|ui| {
+                    for (section, title) in [(Section::Calculator,"Calculadora"),(Section::Systems,"Sistemas Ax = b"),(Section::Guide,"Tipos y métodos"),(Section::Audit,"Auditoría f64 / f32")] {
+                        ui.selectable_value(&mut self.lab.section,section,title);
+                    }
+                });
+                if previous != self.lab.section { ui.ctx().request_repaint(); }
+                ui.add_space(14.0);
+                if self.lab.section != Section::Audit {
+                    self.lab.show(ui);
+                    ui.add_space(16.0);
+                    ui.label(RichText::new("Matrices reales de 1 a 12 filas y columnas · 13 operaciones · f64 · Ctrl + Enter para calcular").color(MUTED));
+                    return;
+                }
                 let current = self.loaded_case.map_or("Sistema personalizado", PresetCase::title);
                 ui.label(RichText::new(format!("{current}   /   A · {} x {}", self.order, self.order)).small().color(MUTED));
                 ui.add_space(14.0);
@@ -422,6 +442,7 @@ impl GaussJordanApp {
 impl Default for GaussJordanApp {
     fn default() -> Self {
         let mut app = Self {
+            lab: MatrixLab::default(),
             order: 4,
             cells: Vec::new(),
             selected_case: PresetCase::Circuit,
@@ -625,6 +646,7 @@ mod tests {
     #[test]
     fn renders_tabs_at_both_layout_widths_and_maximum_order() {
         let mut app = GaussJordanApp::default();
+        app.lab.section = Section::Audit;
         let ctx = egui::Context::default();
         for width in [620.0, 1180.0] {
             for tab in [

@@ -12,7 +12,7 @@ fn main() -> eframe::Result {
         ..Default::default()
     };
     eframe::run_native(
-        "Gauss-Jordan Lab",
+        "Matrix Lab · Gauss-Jordan",
         options,
         Box::new(|cc| Ok(Box::new(gui::GaussJordanApp::new(cc)))),
     )
