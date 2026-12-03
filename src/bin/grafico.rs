@@ -4,6 +4,16 @@
 mod gui;
 
 fn main() -> eframe::Result {
+    let credits = match g_j_lab::checksum::check_startup() {
+        Ok(credits) => credits,
+        Err(rejected) => {
+            eprintln!("{rejected}");
+            let alert = gui::show_integrity_alert();
+            g_j_lab::checksum::report_cleanup(&rejected.finish());
+            alert?;
+            std::process::exit(78);
+        }
+    };
     let options = eframe::NativeOptions {
         viewport: eframe::egui::ViewportBuilder::default()
             .with_inner_size([1180.0, 820.0])
@@ -14,6 +24,6 @@ fn main() -> eframe::Result {
     eframe::run_native(
         "Matrix Lab · Gauss-Jordan",
         options,
-        Box::new(|cc| Ok(Box::new(gui::GaussJordanApp::new(cc)))),
+        Box::new(move |cc| Ok(Box::new(gui::GaussJordanApp::new(cc, credits)))),
     )
 }

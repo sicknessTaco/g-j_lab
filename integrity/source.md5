@@ -1,0 +1,16 @@
+b388caf8b22529fd8dc49fbeead40185  Cargo.toml
+f66baceca6ab1ddd9678647fee1c0b23  Cargo.lock
+35b1bc8a3f10e4b98da30ecee9f4e15c  README.md
+23be826f6d5058df014b36fc5205aeaf  CREDITS.md
+2a235142e357e6365080336c0a84a5ba  build.rs
+2419f8d1f8e9d79479af0e021d788766  src/Checksum.rs
+a03e922c0d3a2157fb08baac23e426d4  src/lib.rs
+2aeb0b55f2a8e421a5bf3568b9d625fc  src/main.rs
+c79cde10de6046b8bf09d55cf424cea8  src/console.rs
+17bb06435d8159260f27bd936b868d78  src/gui.rs
+f850db1cdbe90272b72ee47f07ccab66  src/matrix.rs
+64352f95440e18807c16481dfffd6bc4  src/matrix_gui.rs
+4abc90523713524831b0e0a9c6d490c3  src/bin/grafico.rs
+c0012e4174e6878ea60439f961b0e0e2  tests/console.rs
+dfe01a15b0309ba6809f4251d953ec59  tests/matrix_operations.rs
+21c3f68a78060bc08b6cc98b7937b80b  tests/integrity.rs

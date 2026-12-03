@@ -3,12 +3,28 @@ name = "g-j_lab"
 version = "0.1.0"
 edition = "2024"
 default-run = "g-j_lab"
+build = "build.rs"
 
 [features]
 gui = ["dep:eframe"]
 
 [dependencies]
+md5 = "0.8"
+self-replace = "1.5"
 eframe = { version = "0.37", optional = true, default-features = false, features = ["clipboard", "default_fonts", "glow", "wayland", "x11"] }
+
+[build-dependencies]
+md5 = "0.8"
+self-replace = "1.5"
+
+[target.'cfg(windows)'.dependencies]
+whoami = { version = "1.6", default-features = false }
+
+[target.'cfg(windows)'.build-dependencies]
+whoami = { version = "1.6", default-features = false }
+
+[dev-dependencies]
+tempfile = "3"
 
 [[bin]]
 name = "grafico"
